@@ -194,6 +194,7 @@ struct gf_device {
 
 	/* for netlink use */
 	struct sock *nl_sk;
+	u32 nl_proto;	/* netlink protocol from DT netlink-event */
 
 #ifdef CONFIG_HAS_EARLYSUSPEND
 	struct early_suspend early_suspend;

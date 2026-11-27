@@ -363,15 +363,21 @@ static int gf_get_gpio_dts_info(struct gf_device *gf_dev)
 	return 0;
 }
 
-static int gf_get_sensor_dts_info(void)
+static int gf_get_sensor_dts_info(struct gf_device *gf_dev)
 {
 	struct device_node *node = NULL;
-	int value;
+	u32 value;
 
+	gf_dev->nl_proto = GF_NETLINK_ROUTE;
 	node = of_find_compatible_node(NULL, NULL, "goodix,goodix-fp");
 	if (node) {
-		of_property_read_u32(node, "netlink-event", &value);
-		gf_debug(DEBUG_LOG, "%s, get netlink event[%d] from dts\n", __func__, value);
+		if (!of_property_read_u32(node, "netlink-event", &value)) {
+			gf_dev->nl_proto = value;
+			gf_debug(DEBUG_LOG, "%s, get netlink event[%d] from dts\n", __func__, value);
+		} else {
+			gf_debug(ERR_LOG, "%s, netlink-event missing, using %d\n", __func__, gf_dev->nl_proto);
+		}
+		of_node_put(node);
 	} else {
 		gf_debug(ERR_LOG, "%s failed to get device node!\n", __func__);
 		return -ENODEV;
@@ -581,7 +587,7 @@ static int gf_netlink_init(struct gf_device *gf_dev)
 	memset(&cfg, 0, sizeof(struct netlink_kernel_cfg));
 	cfg.input = gf_netlink_recv;
 
-	gf_dev->nl_sk = netlink_kernel_create(&init_net, GF_NETLINK_ROUTE, &cfg);
+	gf_dev->nl_sk = netlink_kernel_create(&init_net, gf_dev->nl_proto, &cfg);
 	if (gf_dev->nl_sk == NULL) {
 		gf_debug(ERR_LOG, "[%s] : netlink create failed\n", __func__);
 		return -1;
@@ -781,7 +787,7 @@ static long gf_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 #endif
 	int retval = 0;
 	u8  buf    = 0;
-	u8 netlink_route = GF_NETLINK_ROUTE;
+	u8 netlink_route;
 	struct gf_ioc_chip_info info;
 
 	FUNC_ENTRY();
@@ -806,6 +812,8 @@ static long gf_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 		gf_debug(ERR_LOG, "%s: gf_dev IS NULL ======\n", __func__);
 		return -EINVAL;
 	}
+
+	netlink_route = (u8)gf_dev->nl_proto;
 
 	switch (cmd) {
 	case GF_IOC_INIT:
@@ -2106,7 +2114,7 @@ static int gf_probe(struct spi_device *spi)
     // printk("goodix goto test switch miso pin mode\n");
 	gf_get_gpio_dts_info(gf_dev);
 
-	gf_get_sensor_dts_info();
+	gf_get_sensor_dts_info(gf_dev);
 
 	//pr_err("%s() switch miso pin mode\n", __func__);
 	//pinctrl_select_state(gf_dev->pinctrl_gpios, gf_dev->pins_miso_spi);
