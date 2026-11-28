@@ -5052,7 +5052,7 @@ static void start_trim_hardware_with_lo(struct mt6358_priv *priv,
 
 		/* Enable LO main output stage */
 		enable_lo_buffer(priv, true);
-		set_speaker_gain(priv, DL_GAIN_0DB);
+		set_speaker_gain(priv, priv->ana_gain[AUDIO_ANALOG_VOLUME_LINEOUTL]);
 
 		/* Enable HP main output stage */
 		regmap_update_bits(priv->regmap, MT6358_AUDDEC_ANA_CON1,
@@ -7233,8 +7233,8 @@ static int mt6358_codec_probe(struct snd_soc_codec *codec)
 
 	priv->ana_gain[AUDIO_ANALOG_VOLUME_HPOUTL] = 8;
 	priv->ana_gain[AUDIO_ANALOG_VOLUME_HPOUTR] = 8;
-	priv->ana_gain[AUDIO_ANALOG_VOLUME_LINEOUTL] = 8;
-	priv->ana_gain[AUDIO_ANALOG_VOLUME_LINEOUTR] = 8;
+	priv->ana_gain[AUDIO_ANALOG_VOLUME_LINEOUTL] = 0;
+	priv->ana_gain[AUDIO_ANALOG_VOLUME_LINEOUTR] = 0;
 	priv->ana_gain[AUDIO_ANALOG_VOLUME_MICAMP1] = 3;
 	priv->ana_gain[AUDIO_ANALOG_VOLUME_MICAMP2] = 3;
 
