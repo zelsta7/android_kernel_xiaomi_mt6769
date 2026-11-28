@@ -187,7 +187,6 @@
 		reg = <0>;
 		fpc,enable-wakeup;
 		spi-max-frequency = <10000000>;
-		netlink-event = <30>;
 		status = "okay";
 	};
 
