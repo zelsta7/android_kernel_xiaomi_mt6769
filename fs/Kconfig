@@ -315,6 +315,7 @@ source "fs/nls/Kconfig"
 source "fs/dlm/Kconfig"
 source "fs/unicode/Kconfig"
 
-source "fs/susfs/Kconfig"
+# KernelSU-Next 3.4.0 supplies its own KSU_SUSFS Kconfig when selected.
+# Sourcing the local one too would duplicate symbols across drivers.
 source "fs/nomount/Kconfig"
 endmenu
