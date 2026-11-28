@@ -375,6 +375,7 @@ static int gf_get_sensor_dts_info(struct gf_device *gf_dev)
 			gf_dev->nl_proto = value;
 			gf_debug(DEBUG_LOG, "%s, get netlink event[%d] from dts\n", __func__, value);
 		} else {
+			gf_dev->nl_proto = 30; /* FPC HAL expects netlink event 30 on stock DTBO */
 			gf_debug(ERR_LOG, "%s, netlink-event missing, using %d\n", __func__, gf_dev->nl_proto);
 		}
 		of_node_put(node);
